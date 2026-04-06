@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proxy Gateway</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #e5e7eb;
+    }
+    .log-list {
+      list-style: none;
+      margin-top: 0.75rem;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.65rem;
+      border-radius: 0.5rem;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+    .log-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.25rem;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+    .badge.get { background: #10b981; color: #fff; }
+    .badge.post { background: #3b82f6; color: #fff; }
+    .badge.put { background: #f59e0b; color: #fff; }
+    .badge.delete { background: #ef4444; color: #fff; }
+    .badge.connect { background: #8b5cf6; color: #fff; }
+    .type-http { color: #3b82f6; font-weight: bold; }
+    .type-https { color: #10b981; font-weight: bold; }
+    .size { color: #9ca3af; font-family: monospace; white-space: nowrap; }
+  </style>
+</head>
+<body data-page="dashboard">
+  <div class="app-container">
+    <header class="app-header">
+      <h1>Proxy Monitor</h1>
+      <p class="subtitle">Live Network Traffic Dashboard</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Traffic Stats</h2>
+        <div class="stats-grid" style="margin-top: 1rem;">
+          <div class="stat-box">
+            <span class="stat-label">Total Requests</span>
+            <span id="totalRequests" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Data Transferred</span>
+            <span id="totalData" class="stat-value">0 B</span>
+          </div>
+        </div>
+        
+        <div class="chart-container" style="margin-top: 1.5rem; position: relative; height:200px;">
+          <canvas id="trafficChart"></canvas>
+        </div>
+
+        <h3 style="margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1rem; color: #d1d5db;">Top Domains</h3>
+        <ul id="topDomainsList" class="user-list">
+          <li style="justify-content:center; color:#9ca3af;">No traffic yet</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Live Traffic Log</h2>
+        <p class="muted">Intercepting HTTP / HTTPS activity on Port 3000.</p>
+        <ul id="logs" class="log-list">
+          <div style="text-align:center; padding: 2rem; color: #6b7280;">Waiting for packets...</div>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>&copy; <span id="year"></span> Proxy Monitor</span>
+    </footer>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+# Proxy Gateway & Real-Time Traffic Monitor
+
+## 1. Project Overview & How It Works
+This project is a custom Node.js network proxy that sits between your computer and the broader internet. When your browser requests a webpage, those requests are intercepted by this server before they are sent out. 
+
+- **HTTP Traffic**: The system intercepts plain HTTP requests, measures the byte-size of the data payload flowing in and out, logs the destination URL, and forwards the data utilizing the `http-proxy` library.
+- **HTTPS Traffic**: Because secure internet traffic cannot be decrypted without dangerous "Man-in-the-Middle" certificates, the proxy uses the `CONNECT` method. It acts as a blind tunnel router—capturing the destination domain and piping the raw encrypted TCP socket data back and forth without peering inside the packets.
+- **Monitoring**: As these connections happen, the server pushes lightweight metrics (URL, Domain, Request Type, Byte sizes) out to a live frontend web dashboard over WebSockets. The dashboard aggregates these metrics into readable visual graphs.
+
+---
+
+## 2. Technologies & APIs Used
+- **Runtime**: Node.js
+- **Web Framework**: Express.js (Used to serve the dashboard interface and assets).
+- **WebSockets**: Socket.IO (Establishes a persistent, real-time connection between the proxy backend and the dashboard browser to instantly draw traffic logs).
+- **Core Proxy**: `http-proxy` (NPM package that robustly intercepts and forwards standard web traffic).
+- **Core TCP Tunnels**: `net` API (A built-in Node.js API used to natively pipe and stream `HTTPS` sockets without interfering with SSL certificates).
+- **Frontend Charting**: Chart.js (Imported via CDN to visually track bandwidth requests mapped by HTTP vs HTTPS).
+- **Design**: Vanilla HTML/CSS using a modern "glassmorphic" grid layout and dark-theme aesthetics.
+
+---
+
+## 3. System Accesses & Network Rules
+To run this project, the system performs the following actions on your local machine:
+- **Port Binding**: The project binds locally to **Port 3000** (`127.0.0.1:3000`). If Port 3000 is occupied, the server will crash with an `EADDRINUSE` error.
+- **Internet Access**: The application acts as a gateway; it must be allowed through local OS Firewalls to fetch external network resources on behalf of your local programs.
+- **Non-Invasive Extensibility**: The project **does not** automatically alter your computer's OS proxy registry keys. It requires the user to actively elect to route traffic into it. It also intentionally does **not** install root SSL certificates, ensuring your banking and secure HTTPS passwords remain natively encrypted by your browser.
+
+---
+
+## 4. Manual Execution Steps (VS Code)
+
+If you are opening this project on a new computer or after a restart, follow these steps to run everything manually:
+
+### Step A: Starting the Server
+1. Open **Visual Studio Code**.
+2. Go to `File > Open Folder` and select the `SmartLabNetworking` repository folder.
+3. Open a terminal inside VS Code by pressing `Ctrl + \`` (or going to `Terminal > New Terminal`).
+4. *(First time only)* Run the following command to download the dependencies:
+   ```bash
+   npm install
+   ```
+5. Start the proxy server by running:
+   ```bash
+   node server.js
+   ```
+
+### Step B: Opening the Dashboard
+1. Open Chrome, Edge, or Firefox.
+2. Navigate to: `http://localhost:3000/dashboard`
+3. Leave this tab open.
+
+### Step C: Routing Your Traffic
+To actually test the proxy and see spikes on the dashboard:
+1. Hit the Windows Key on your keyboard and search for **Proxy Settings**.
+2. Scroll to **Manual proxy setup** and turn it **On**.
+3. Set the Address to `127.0.0.1` (or `localhost`).
+4. Set the Port to `3000`.
+5. Click **Save**.
+6. Switch back to your browser, open a new tab, and visit any website. The dashboard will instantly populate!
+
+**Important:** When you are done monitoring, remember to stop the VS Code terminal (`Ctrl + C`) AND go back to your Windows settings to switch the manual proxy back to **Off**.
